@@ -12,5 +12,3 @@ fi
 read -r -a compose <<<"$COMPOSE"
 
 "${compose[@]}" --profile openvox --profile test down --volumes
-
-rm -fr server-data

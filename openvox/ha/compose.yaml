@@ -28,7 +28,7 @@ services:
       CA_HOSTNAME: openvox-ca
       CA_ALLOW_SUBJECT_ALT_NAMES: "true"
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - ./openvox-code:/etc/puppetlabs/code:z
       - ca-ssl:/etc/puppetlabs/puppet/ssl
       - ca-data:/etc/puppetlabs/puppetserver/ca
     healthcheck: *server-healthcheck
@@ -44,7 +44,7 @@ services:
       OPENVOXSERVER_HOSTNAME: compiler-001
       CERTNAME: compiler-001
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - ./openvox-code:/etc/puppetlabs/code:z
       - compiler-001-ssl:/etc/puppetlabs/puppet/ssl
     healthcheck: *server-healthcheck
     restart: always
@@ -63,7 +63,7 @@ services:
       OPENVOXSERVER_HOSTNAME: compiler-002
       CERTNAME: compiler-002
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - ./openvox-code:/etc/puppetlabs/code:z
       - compiler-002-ssl:/etc/puppetlabs/puppet/ssl
 
   compiler-003:
@@ -74,7 +74,7 @@ services:
       OPENVOXSERVER_HOSTNAME: compiler-003
       CERTNAME: compiler-003
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - ./openvox-code:/etc/puppetlabs/code:z
       - compiler-003-ssl:/etc/puppetlabs/puppet/ssl
 
   openvox-lb:

@@ -1,1 +1,3 @@
-server-data/
+# Your own code goes here; only the placeholder is tracked.
+openvox-code/*
+!openvox-code/.gitkeep

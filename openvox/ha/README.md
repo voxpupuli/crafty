@@ -27,7 +27,7 @@ docker compose --profile openvox up -d
 
 The compilers start once the CA is healthy, and the load balancer starts once the compilers are.
 
-Certificates are kept in named volumes, and the servers read code from `server-data/openvox-code`.
+Certificates are kept in named volumes, and the servers read code from the `openvox-code` directory.
 
 NGINX looks up the compilers' addresses when it starts.
 A compiler that is recreated, or restarted under Podman, gets a new address, so restart `openvox-lb` afterwards.
@@ -51,7 +51,7 @@ Notice: Catalog compiled by compiler-001
 ./clean.sh
 ```
 
-This removes the containers, the volumes, and the `server-data` directory.
+This removes the containers and the volumes. It leaves `openvox-code` alone.
 
 ## Podman
 
