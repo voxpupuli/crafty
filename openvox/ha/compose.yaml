@@ -1,34 +1,52 @@
 ---
+# podman-compose passes an unquoted YAML boolean as "True" or "False", which
+# the images do not recognise, so the values are quoted.
+x-compiler-environment: &compiler-environment
+  USE_OPENVOXDB: "false"
+  CA_ENABLED: "false"
+  CA_HOSTNAME: openvox-ca
+  DNS_ALT_NAMES: openvox,openvox-lb
+
+# Podman does not read the health check from the image, so it is repeated here.
+x-server-healthcheck: &server-healthcheck
+  test: ["CMD", "/healthcheck.sh"]
+  interval: 20s
+  timeout: 15s
+  start_period: 3m
+  retries: 12
+
 services:
 ### Profile: OpenVox ##########################################################
   ca:
-    image: ghcr.io/openvoxproject/openvoxserver:8.8.1-latest
+    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
     hostname: openvox-ca
     environment:
       OPENVOXSERVER_HOSTNAME: openvox-ca
-      USE_OPENVOXDB: false
-      CA_ENABLED: true
-      CA_ALLOW_SUBJECT_ALT_NAMES: true
+      CERTNAME: openvox-ca
+      USE_OPENVOXDB: "false"
+      CA_ENABLED: "true"
+      CA_HOSTNAME: openvox-ca
+      CA_ALLOW_SUBJECT_ALT_NAMES: "true"
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code
-      - ./server-data/openvox-ca-ssl:/etc/puppetlabs/puppet/ssl
-      - ./server-data/openvox-ca:/etc/puppetlabs/puppetserver/ca
+      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - ca-ssl:/etc/puppetlabs/puppet/ssl
+      - ca-data:/etc/puppetlabs/puppetserver/ca
+    healthcheck: *server-healthcheck
     restart: always
     profiles:
       - openvox
 
-  compiler-001:
-    image: ghcr.io/openvoxproject/openvoxserver:8.8.1-latest
+  compiler-001: &compiler
+    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
     hostname: compiler-001
     environment:
+      <<: *compiler-environment
       OPENVOXSERVER_HOSTNAME: compiler-001
-      USE_OPENVOXDB: false
-      CA_ENABLED: false
-      CA_HOSTNAME: openvox-ca
-      DNS_ALT_NAMES: openvox,openvox-lb
+      CERTNAME: compiler-001
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code
-      - ./server-data/compiler-001-ssl:/etc/puppetlabs/puppet/ssl
+      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - compiler-001-ssl:/etc/puppetlabs/puppet/ssl
+    healthcheck: *server-healthcheck
     restart: always
     profiles:
       - openvox
@@ -38,68 +56,65 @@ services:
         restart: true
 
   compiler-002:
-    image: ghcr.io/openvoxproject/openvoxserver:8.8.1-latest
+    <<: *compiler
     hostname: compiler-002
     environment:
+      <<: *compiler-environment
       OPENVOXSERVER_HOSTNAME: compiler-002
-      USE_OPENVOXDB: false
-      CA_ENABLED: false
-      CA_HOSTNAME: openvox-ca
-      DNS_ALT_NAMES: openvox,openvox-lb
+      CERTNAME: compiler-002
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code
-      - ./server-data/compiler-002-ssl:/etc/puppetlabs/puppet/ssl
-    restart: always
-    profiles:
-      - openvox
-    depends_on:
-      ca:
-        condition: service_healthy
-        restart: true
+      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - compiler-002-ssl:/etc/puppetlabs/puppet/ssl
 
   compiler-003:
-    image: ghcr.io/openvoxproject/openvoxserver:8.8.1-latest
+    <<: *compiler
     hostname: compiler-003
     environment:
+      <<: *compiler-environment
       OPENVOXSERVER_HOSTNAME: compiler-003
-      USE_OPENVOXDB: false
-      CA_ENABLED: false
-      CA_HOSTNAME: openvox-ca
-      DNS_ALT_NAMES: openvox,openvox-lb
+      CERTNAME: compiler-003
     volumes:
-      - ./server-data/openvox-code:/etc/puppetlabs/code
-      - ./server-data/compiler-003-ssl:/etc/puppetlabs/puppet/ssl
-    restart: always
-    profiles:
-      - openvox
-    depends_on:
-      ca:
-        condition: service_healthy
-        restart: true
+      - ./server-data/openvox-code:/etc/puppetlabs/code:z
+      - compiler-003-ssl:/etc/puppetlabs/puppet/ssl
 
-### Profile: LB ###############################################################
   openvox-lb:
-    image: nginx:1.31.11
+    image: docker.io/nginx:1.31.11
     ports:
       - 8140:8140
     hostname: openvox-lb
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx-ssl:/etc/nginx/ssl:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro,z
     restart: always
     profiles:
-      - lb
+      - openvox
+    depends_on:
+      compiler-001:
+        condition: service_healthy
+      compiler-002:
+        condition: service_healthy
+      compiler-003:
+        condition: service_healthy
 
 ### Profile: Test #############################################################
   testing:
-    image: ghcr.io/openvoxproject/openvoxagent:8.28.0-latest
+    image: ghcr.io/openvoxproject/openvoxagent:8.31.0
     hostname: ha-testing
     volumes:
-      - ./puppet.conf:/etc/puppetlabs/puppet/puppet.conf:ro
-      - ./agent-ssl:/etc/puppetlabs/puppet/ssl
+      - ./puppet.conf:/etc/puppetlabs/puppet/puppet.conf:ro,z
+      - agent-ssl:/etc/puppetlabs/puppet/ssl
     restart: always
     profiles:
       - test
+
+# No volume name may be the start of another one: podman-compose would then
+# take the two for the same volume.
+volumes:
+  ca-data:
+  ca-ssl:
+  compiler-001-ssl:
+  compiler-002-ssl:
+  compiler-003-ssl:
+  agent-ssl:
 
 networks:
   default:
