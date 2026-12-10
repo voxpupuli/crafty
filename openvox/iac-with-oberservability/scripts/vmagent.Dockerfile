@@ -11,6 +11,7 @@ RUN apk add --no-cache \
     shadow \
     util-linux \
     build-base \
+    libffi-dev \
   && gem install --no-document openvox
 
 COPY ./scripts/vmagent-entrypoint.sh /usr/local/bin/vmagent-entrypoint.sh
