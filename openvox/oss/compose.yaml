@@ -9,8 +9,8 @@ services:
       # For private repos, use git@github.com:user/repo.git and provide SSH keys
       # R10K_REMOTE: https://github.com/betadots/demo-control-repo.git
     volumes:
-      - ./openvoxserver-ssl:/etc/puppetlabs/puppet/ssl
-      - ./openvoxserver-ca:/etc/puppetlabs/puppetserver/ca
+      - openvoxserver-ssl:/etc/puppetlabs/puppet/ssl
+      - openvoxserver-ca:/etc/puppetlabs/puppetserver/ca
       - ./openvox-code:/etc/puppetlabs/code
     restart: always
     ports:
@@ -54,7 +54,7 @@ services:
       timeout: 3s
       retries: 3
     volumes:
-      - openvoxdb-postgres:/var/lib/postgresql/data
+      - openvoxdb-postgres:/var/lib/postgresql
       - ./postgresql_init:/docker-entrypoint-initdb.d
     restart: always
     profiles:
@@ -75,7 +75,7 @@ services:
     #   - PUPPETDB_KEY=/etc/puppetlabs/puppet/ssl/private_keys/puppetboard.pem
     #   - PUPPETDB_CERT=/etc/puppetlabs/puppet/ssl/certs/puppetboard.pem
     # volumes:
-    #   - puppetserver-ssl:/etc/puppetlabs/puppet/ssl
+    #   - openvoxserver-ssl:/etc/puppetlabs/puppet/ssl
     restart: always
     depends_on:
       openvoxdb:
@@ -137,6 +137,8 @@ networks:
     name: crafty-oss
 
 volumes:
+  openvoxserver-ssl:
+  openvoxserver-ca:
   openvoxdb-postgres:
   agent-ssl:
   hdm-db:
