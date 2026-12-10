@@ -70,3 +70,53 @@ jobs:
           ./clean.sh
           test -z "$(docker ps -aq)"
           test -z "$(docker volume ls -q)"
+
+  oss:
+    name: Smoke test oss
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: openvox/oss
+    steps:
+      - name: Repository checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start the server, OpenVoxDB, PostgreSQL and Puppetboard
+        run: docker compose --profile openvox up -d
+
+      - name: Run the test agent
+        run: |
+          # agent -t exits 0 when nothing changed and 2 when it applied changes.
+          rc=0
+          docker compose --profile test run -T --remove-orphans testing agent -t || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+            exit "$rc"
+          fi
+
+      - name: Check that the agent's report reached OpenVoxDB
+        run: |
+          # OpenVoxDB stores reports asynchronously, so give it a moment.
+          for _ in $(seq 1 10); do
+            if docker compose exec -T openvoxdb curl -fsS http://localhost:8080/pdb/query/v4/nodes |
+              grep -q '"latest_report_hash":"'; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::OpenVoxDB has no report from the test agent"
+          exit 1
+
+      - name: Show container state and logs
+        if: failure()
+        run: |
+          docker compose --profile openvox --profile test ps -a
+          docker compose --profile openvox --profile test logs --tail 100
+
+      - name: Clean up
+        run: |
+          ./clean.sh
+          test -z "$(docker ps -aq)"
+          test -z "$(docker volume ls -q)"
