@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 
-docker compose --profile test down
-docker compose --profile lb down
-docker compose --profile openvox down
+# Uses Docker when it is installed and Podman otherwise. To choose, set
+# COMPOSE, for example: COMPOSE="podman compose" ./clean.sh
+if [[ -z ${COMPOSE:-} ]]; then
+  if command -v docker >/dev/null 2>&1; then
+    COMPOSE="docker compose"
+  else
+    COMPOSE="podman compose"
+  fi
+fi
+read -r -a compose <<<"$COMPOSE"
 
-rm -fr agent-ssl
-rm -fr server-data
-rm -fr nginx-ssl/*.pem
+"${compose[@]}" --profile openvox --profile test down --volumes
