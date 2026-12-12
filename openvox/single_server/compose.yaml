@@ -1,0 +1,213 @@
+---
+# Values written as ${NAME} come from the .env file, see .env.example.
+#
+# podman-compose passes an unquoted YAML boolean as "True" or "False", which
+# the images do not recognise, so the values are quoted.
+
+# Podman does not read the health check from the image, so it is repeated here.
+x-jvm-healthcheck: &jvm-healthcheck
+  test: ["CMD", "/healthcheck.sh"]
+  interval: 20s
+  timeout: 15s
+  start_period: 3m
+  retries: 12
+
+# Without a limit a container's log grows until the disk is full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+
+services:
+  openvoxserver:
+    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
+    hostname: ${SERVER_FQDN:?Set SERVER_FQDN in .env}
+    environment:
+      OPENVOXSERVER_HOSTNAME: ${SERVER_FQDN}
+      CERTNAME: ${SERVER_FQDN}
+      CA_HOSTNAME: ${SERVER_FQDN}
+      DNS_ALT_NAMES: ${SERVER_DNS_ALT_NAMES:-}
+      # Every certificate request waits for `puppetserver ca sign`.
+      AUTOSIGN: "false"
+      # Nothing tells the server when the webhook has deployed new code, so it
+      # does not cache environments. See "Environment caching" in the README.
+      OPENVOXSERVER_ENVIRONMENT_TIMEOUT: "0"
+      # Sizing, see "Sizing" in the README. The first line is the image default.
+      # OPENVOXSERVER_JAVA_ARGS: -Xms1024m -Xmx1024m -XX:SharedArchiveFile=/opt/puppetlabs/server/apps/puppetserver/puppetserver.jsa
+      # OPENVOXSERVER_MAX_ACTIVE_INSTANCES: "1"
+    volumes:
+      - code:/etc/puppetlabs/code
+      - server-ssl:/etc/puppetlabs/puppet/ssl
+      - server-ca:/etc/puppetlabs/puppetserver/ca
+    networks:
+      default:
+        aliases:
+          - ${SERVER_FQDN}
+    ports:
+      - ${SERVER_PORT:-8140}:8140
+    healthcheck: *jvm-healthcheck
+    logging: *logging
+    restart: always
+
+  openvoxdb:
+    image: ghcr.io/openvoxproject/openvoxdb:8.19.0
+    hostname: openvoxdb
+    environment:
+      CERTNAME: openvoxdb
+      OPENVOXSERVER_HOSTNAME: ${SERVER_FQDN}
+      # How long to wait for `puppetserver ca sign --certname openvoxdb` on the
+      # first start.
+      WAITFORCERT: "900"
+      # Only these certificates may use the API. Every other certificate the CA
+      # has signed, which includes every agent, is refused.
+      OPENVOXDB_CERTIFICATE_ALLOWLIST: ${SERVER_FQDN},puppetboard,hdm
+      OPENVOXDB_POSTGRES_HOSTNAME: postgres
+      OPENVOXDB_POSTGRES_DATABASE: openvoxdb
+      OPENVOXDB_POSTGRES_USER: openvoxdb
+      OPENVOXDB_POSTGRES_PASSWORD: ${OPENVOXDB_POSTGRES_PASSWORD:?Set OPENVOXDB_POSTGRES_PASSWORD in .env}
+      OPENVOXDB_POSTGRES_READ_USER: openvoxdb_read
+      OPENVOXDB_POSTGRES_READ_PASSWORD: ${OPENVOXDB_POSTGRES_READ_PASSWORD:?Set OPENVOXDB_POSTGRES_READ_PASSWORD in .env}
+      # Sizing, see "Sizing" in the README. This line is the image default.
+      # OPENVOXDB_JAVA_ARGS: -Djava.net.preferIPv4Stack=true -Xms256m -Xmx256m -XX:+UseParallelGC -Xlog:gc*:file=/opt/puppetlabs/server/data/puppetdb/logs/puppetdb_gc.log -Djdk.tls.ephemeralDHKeySize=2048
+    volumes:
+      # Without this volume a recreated container has no key, and the CA will
+      # not sign a second certificate for the same name.
+      - openvoxdb-ssl:/opt/puppetlabs/server/data/puppetdb/certs
+      - ./openvoxdb/read-database.conf:/etc/puppetlabs/puppetdb/conf.d/read-database.conf:ro,z
+      - ./openvoxdb/entrypoint.d:/container-custom-entrypoint.d:ro,z
+    healthcheck: *jvm-healthcheck
+    logging: *logging
+    restart: always
+    depends_on:
+      openvoxserver:
+        condition: service_healthy
+        restart: true
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: docker.io/postgres:19-alpine
+    hostname: postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Read by postgresql_init/openvoxdb.sh when the database is first created.
+      OPENVOXDB_POSTGRES_PASSWORD: ${OPENVOXDB_POSTGRES_PASSWORD}
+      OPENVOXDB_POSTGRES_READ_PASSWORD: ${OPENVOXDB_POSTGRES_READ_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgresql_init:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      # Over TCP: while the init script runs PostgreSQL only listens on its
+      # socket, and it restarts once the script is done.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U openvoxdb -d openvoxdb"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    logging: *logging
+    restart: always
+
+  puppetboard:
+    image: ghcr.io/voxpupuli/puppetboard:8.1.0
+    hostname: puppetboard
+    environment:
+      PUPPETBOARD_PORT: "8088"
+      SECRET_KEY: ${PUPPETBOARD_SECRET_KEY:?Set PUPPETBOARD_SECRET_KEY in .env}
+      PUPPETDB_HOST: openvoxdb
+      PUPPETDB_PORT: "8081"
+      PUPPETDB_SSL_VERIFY: /certs/ca.pem
+      PUPPETDB_CERT: /certs/cert.pem
+      PUPPETDB_KEY: /certs/key.pem
+    volumes:
+      - ./certs/puppetboard:/certs:ro,z
+    logging: *logging
+    restart: always
+    depends_on:
+      - openvoxdb
+
+  # TLS for the web interfaces and the webhook. None of them is published
+  # directly.
+  proxy:
+    image: docker.io/nginx:1.31.11
+    hostname: proxy
+    environment:
+      SERVER_FQDN: ${SERVER_FQDN}
+      # Makes the container's DNS server available to the template, so that
+      # nginx starts when hdm and webhook are not running.
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+    volumes:
+      - ./proxy/default.conf.template:/etc/nginx/templates/default.conf.template:ro,z
+      - ./proxy/secrets:/etc/nginx/secrets:ro,z
+    ports:
+      - ${PUPPETBOARD_PORT:-443}:443
+      - ${HDM_PORT:-3000}:3000
+      - ${WEBHOOK_PORT:-4000}:4000
+    logging: *logging
+    restart: always
+
+### Profile: hdm ##############################################################
+  hdm:
+    image: ghcr.io/betadots/hdm:v4.2.0
+    hostname: hdm
+    environment:
+      SECRET_KEY_BASE: ${HDM_SECRET_KEY_BASE:-}
+    volumes:
+      - ./hdm/hdm.yml:/hdm/config/hdm.yml:ro,z
+      - ./hdm/database.yml:/hdm/config/database.yml:ro,z
+      - ./certs/hdm:/certs:ro,z
+      - hdm-db:/db
+      - code:/etc/puppetlabs/code:ro
+    logging: *logging
+    restart: always
+    profiles:
+      - hdm
+
+### Profile: webhook ##########################################################
+  webhook:
+    image: ghcr.io/voxpupuli/r10k-webhook:2.14.3
+    hostname: webhook
+    environment:
+      PUPPET_CONTROL_REPO: ${PUPPET_CONTROL_REPO:-}
+      USER: ${WEBHOOK_USER:-}
+      PASSWORD: ${WEBHOOK_PASSWORD:-}
+    volumes:
+      - code:/etc/puppetlabs/code
+      # For a private repository over SSH, mount a directory that holds the
+      # deploy key and a known_hosts file:
+      # - ./r10k-ssh:/home/puppet/.ssh:ro,z
+    logging: *logging
+    restart: always
+    profiles:
+      - webhook
+    depends_on:
+      openvoxserver:
+        condition: service_healthy
+
+### Profile: test #############################################################
+  testing:
+    image: ghcr.io/openvoxproject/openvoxagent:8.34.0
+    hostname: test-agent
+    command:
+      - agent
+      - --test
+      - --server=${SERVER_FQDN}
+      - --certname=test-agent
+      - --waitforcert=15
+    volumes:
+      - agent-ssl:/etc/puppetlabs/puppet/ssl
+    profiles:
+      - test
+
+# No volume name may be the start of another one: podman-compose would then
+# take the two for the same volume.
+volumes:
+  code:
+  server-ssl:
+  server-ca:
+  openvoxdb-ssl:
+  postgres-data:
+  hdm-db:
+  agent-ssl:
+
+networks:
+  default:
+    name: crafty-single-server

@@ -67,6 +67,13 @@ For a comprehensive understanding of our setup, please refer to the detailed inf
 
 In the [openvox/r10k](openvox/r10k) example we have a openvox-server with r10k setup to deploy puppet code from a git repository.
 
+### single_server
+
+The [openvox/single_server](openvox/single_server) example has the components of `oss` on one host, set up for production use:
+certificates are signed by hand, secrets come from an `.env` file, and the web interfaces sit behind a TLS proxy.
+
+See its [README.md](openvox/single_server/README.md) for the setup, backup and restore.
+
 ### standalone_server
 
 In the [openvox/standalone_server](openvox/standalone_server) example a openvox-server instance is started.

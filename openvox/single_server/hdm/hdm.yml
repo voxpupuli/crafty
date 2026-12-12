@@ -1,0 +1,13 @@
+---
+production:
+  authentication_disabled: false
+  read_only: true
+  allow_encryption: false
+  puppet_db:
+    server: https://openvoxdb:8081
+    pem:
+      key: /certs/key.pem
+      cert: /certs/cert.pem
+      ca_file: /certs/ca.pem
+  hiera_config_file: "hiera.yaml"
+  config_dir: /etc/puppetlabs/code
