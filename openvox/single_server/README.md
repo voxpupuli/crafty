@@ -81,8 +81,10 @@ docker compose exec openvoxserver puppetserver ca list
 docker compose exec openvoxserver puppetserver ca sign --certname <certname>
 ```
 
-To sign requests without doing it by hand, see [autosigning](https://docs.openvoxproject.org/openvox/latest/ssl_autosign.html).
-The server image takes the path of an `autosign.conf` or a policy executable in `AUTOSIGN`.
+To sign requests without doing it by hand, use policy-based autosigning as described in [Safer Autosigning](https://voxpupuli.org/blog/2026/12/08/safer_autosign/).
+The server image writes `AUTOSIGN` to the `autosign` setting, so it takes the path of a policy executable in the container.
+The image does not include the `autosign` gem that the post uses.
+Do not set `AUTOSIGN` to `true` or to a list of certnames, for the reasons the post gives.
 
 The `test` profile has an agent in a container, for checking the server without a second host:
 
