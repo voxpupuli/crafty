@@ -121,8 +121,10 @@ services:
       - ./certs/puppetboard:/certs:ro,z
     logging: *logging
     restart: always
+    # Puppetboard queries OpenVoxDB when it starts and exits if that fails.
     depends_on:
-      - openvoxdb
+      openvoxdb:
+        condition: service_healthy
 
   # TLS for the web interfaces and the webhook. None of them is published
   # directly.

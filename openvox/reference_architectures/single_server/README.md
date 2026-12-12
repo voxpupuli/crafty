@@ -16,6 +16,8 @@ It is one host, so it is not highly available.
 Agents keep applying their last catalog while the server is down, and get no new one until it is back.
 Foreman and the monitoring stack from the architecture page are not included.
 
+The commands below use Docker. The example also runs with [Podman](#podman).
+
 ## Prepare
 
 You need a DNS name for the host that the agents can resolve, and a TLS certificate for it.
@@ -50,8 +52,10 @@ printf 'admin:%s\n' "$(openssl passwd -6)" > proxy/secrets/htpasswd
 
 ## Start
 
+Start the server, PostgreSQL and OpenVoxDB first:
+
 ```shell
-docker compose up -d
+docker compose up -d openvoxdb
 ```
 
 OpenVoxDB now waits for its certificate.
@@ -62,14 +66,16 @@ docker compose exec openvoxserver puppetserver ca list
 docker compose exec openvoxserver puppetserver ca sign --certname openvoxdb
 ```
 
-Puppetboard needs a certificate to read OpenVoxDB, and restarts until it has one:
+Puppetboard needs a certificate to read OpenVoxDB.
+Create it, then start the rest:
 
 ```shell
 ./client-cert.sh puppetboard
+docker compose up -d
 ```
 
-`docker compose ps` shows the server, OpenVoxDB and Puppetboard as healthy after about a minute.
-Puppetboard is at `https://<SERVER_FQDN>/`.
+Puppetboard starts once OpenVoxDB is healthy, which takes about a minute.
+It is at `https://<SERVER_FQDN>/`.
 
 ## Add an agent
 
@@ -123,6 +129,21 @@ HDM is at `https://<SERVER_FQDN>:3000/` and asks you to create its first user.
 
 Once a profile is in use, name it in every later `docker compose up` as well, or set `COMPOSE_PROFILES=hdm,webhook` in `.env`.
 
+## Podman
+
+The example also runs with Podman, rootful or rootless.
+Use `podman compose` in place of `docker compose`.
+If Docker is installed on the same host, tell the scripts which one to use:
+
+```shell
+COMPOSE="podman compose" ./client-cert.sh puppetboard
+```
+
+Rootless Podman cannot publish port 443 by default, so set `PUPPETBOARD_PORT` in `.env` to a port above 1023.
+
+`podman-compose` 1.5.0, which EPEL 9 packages, does not read `COMPOSE_PROFILES`.
+With it, pass `--profile` in every command that names `hdm` or `webhook`, `exec` and `logs` included.
+
 ## Operations
 
 ### Sizing
@@ -157,9 +178,16 @@ On a host with this directory, `.env` and `proxy/secrets/` in place and no volum
 ```shell
 docker compose run --rm --no-deps -T --entrypoint tar openvoxserver -xzf - -C /etc/puppetlabs/puppetserver < ca.tar.gz
 docker compose run --rm --no-deps -T --entrypoint tar openvoxserver -xzf - -C /etc/puppetlabs/puppet < ssl.tar.gz
-docker compose up -d --wait postgres
+docker compose up -d postgres
+docker compose exec postgres pg_isready -h 127.0.0.1 -U openvoxdb -d openvoxdb
+```
+
+Repeat the last command until it reports `accepting connections`.
+Then restore the database and start the server and OpenVoxDB:
+
+```shell
 docker compose exec -T postgres pg_restore -U postgres -d openvoxdb --clean --if-exists < openvoxdb.dump
-docker compose up -d
+docker compose up -d openvoxdb
 ```
 
 OpenVoxDB's key was not in the backup, so revoke its old certificate.
@@ -169,7 +197,7 @@ It then asks for a new one, which you sign as in [Start](#start):
 docker compose exec openvoxserver puppetserver ca clean --certname openvoxdb
 ```
 
-Run `./client-cert.sh` again for Puppetboard and HDM.
+Run `./client-cert.sh` again for Puppetboard and HDM, then `docker compose up -d`.
 
 ### Upgrade
 
