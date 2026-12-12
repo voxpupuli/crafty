@@ -67,13 +67,6 @@ For a comprehensive understanding of our setup, please refer to the detailed inf
 
 In the [openvox/r10k](openvox/r10k) example we have a openvox-server with r10k setup to deploy puppet code from a git repository.
 
-### single_server
-
-The [openvox/single_server](openvox/single_server) example has the components of `oss` on one host, set up for production use:
-certificates are signed by hand, secrets come from an `.env` file, and the web interfaces sit behind a TLS proxy.
-
-See its [README.md](openvox/single_server/README.md) for the setup, backup and restore.
-
 ### standalone_server
 
 In the [openvox/standalone_server](openvox/standalone_server) example a openvox-server instance is started.
@@ -89,6 +82,18 @@ This setup runs OpenVoxDB without OpenVox Server or any additional components.
 
 In the [openvox/iac-with-oberservability](openvox/iac-with-oberservability) example we demonstrate infrastructure as code with an observability stack.
 The setup combines OpenVox, VictoriaMetrics, vmagent, Caddy, and Grafana.
+
+## Reference architectures
+
+The examples above are for trying things out.
+The ones in [openvox/reference_architectures](openvox/reference_architectures) are set up for production use and follow the [reference architectures](https://voxpupuli.org/docs/#architectures) in the Vox Pupuli documentation.
+
+### single_server
+
+The [single_server](openvox/reference_architectures/single_server) example has the components of `oss` on one host:
+certificates are signed by hand, secrets come from an `.env` file, and the web interfaces sit behind a TLS proxy.
+
+See its [README.md](openvox/reference_architectures/single_server/README.md) for the setup, backup and restore.
 
 ## Kubernetes
 
