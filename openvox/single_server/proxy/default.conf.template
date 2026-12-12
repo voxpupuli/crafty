@@ -1,0 +1,51 @@
+# The nginx image renders this file at start. It replaces ${SERVER_FQDN} and
+# ${NGINX_LOCAL_RESOLVERS} and leaves the nginx variables alone.
+
+# Each upstream is held in a variable, which makes nginx look the name up when
+# a request arrives. With the name written straight into proxy_pass, nginx
+# would refuse to start while hdm or webhook is not running.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+
+ssl_certificate     /etc/nginx/secrets/cert.pem;
+ssl_certificate_key /etc/nginx/secrets/key.pem;
+ssl_protocols       TLSv1.2 TLSv1.3;
+
+proxy_set_header Host              $http_host;
+proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto https;
+
+# Puppetboard has no login of its own.
+server {
+    listen      443 ssl;
+    server_name ${SERVER_FQDN};
+
+    auth_basic           "Puppetboard";
+    auth_basic_user_file /etc/nginx/secrets/htpasswd;
+
+    location / {
+        set $upstream http://puppetboard:8088;
+        proxy_pass $upstream;
+    }
+}
+
+# HDM has its own users.
+server {
+    listen      3000 ssl;
+    server_name ${SERVER_FQDN};
+
+    location / {
+        set $upstream http://hdm:3000;
+        proxy_pass $upstream;
+    }
+}
+
+# The webhook checks the user and password from .env itself.
+server {
+    listen      4000 ssl;
+    server_name ${SERVER_FQDN};
+
+    location / {
+        set $upstream http://webhook:4000;
+        proxy_pass $upstream;
+    }
+}
