@@ -158,6 +158,22 @@ Rootless Podman cannot publish port 443 by default, so set `PUPPETBOARD_PORT` in
 `podman-compose` 1.5.0, which EPEL 9 packages, does not read `COMPOSE_PROFILES`.
 With it, pass `--profile` in every command that names `hdm` or `webhook`, `exec` and `logs` included.
 
+Unlike Docker, Podman does not start the containers again after the host reboots.
+Enable the unit that does:
+
+```shell
+sudo systemctl enable podman-restart.service
+```
+
+For rootless Podman, enable it as the user that owns the containers, and let that user's services start without a login:
+
+```shell
+systemctl --user enable podman-restart.service
+sudo loginctl enable-linger <USER>
+```
+
+After a reboot Puppetboard restarts until OpenVoxDB answers.
+
 ## Operations
 
 ### Sizing
