@@ -131,6 +131,7 @@ services:
     depends_on:
       openvoxdb:
         condition: service_healthy
+        restart: true
 
   # TLS for the web interfaces and the webhook. None of them is published
   # directly.
