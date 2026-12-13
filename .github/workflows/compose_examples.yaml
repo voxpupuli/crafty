@@ -22,9 +22,16 @@ jobs:
           persist-credentials: false
 
       - name: Render every compose file with all profiles enabled
+        env:
+          # single_server does not render without these.
+          SERVER_FQDN: openvox.example.com
+          POSTGRES_PASSWORD: not-a-secret
+          OPENVOXDB_POSTGRES_PASSWORD: not-a-secret
+          OPENVOXDB_POSTGRES_READ_PASSWORD: not-a-secret
+          PUPPETBOARD_SECRET_KEY: not-a-secret
         run: |
           status=0
-          for file in openvox/*/compose.yaml; do
+          for file in openvox/*/compose.yaml openvox/reference_architectures/*/compose.yaml; do
             if docker compose --profile '*' -f "$file" config --quiet; then
               echo "ok: $file"
             else
@@ -114,6 +121,85 @@ jobs:
         run: |
           docker compose --profile openvox --profile test ps -a
           docker compose --profile openvox --profile test logs --tail 100
+
+      - name: Clean up
+        run: |
+          ./clean.sh
+          test -z "$(docker ps -aq)"
+          test -z "$(docker volume ls -q)"
+
+  single_server:
+    name: Smoke test single_server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: openvox/reference_architectures/single_server
+    steps:
+      - name: Repository checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write .env, the proxy's certificate and the Puppetboard login
+        run: |
+          cat >.env <<EOF
+          SERVER_FQDN=openvox.example.com
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          OPENVOXDB_POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          OPENVOXDB_POSTGRES_READ_PASSWORD=$(openssl rand -hex 32)
+          PUPPETBOARD_SECRET_KEY=$(openssl rand -hex 32)
+          EOF
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj "/CN=openvox.example.com" -addext "subjectAltName=DNS:openvox.example.com" \
+            -keyout proxy/secrets/key.pem -out proxy/secrets/cert.pem
+          printf 'admin:%s\n' "$(openssl passwd -6 smoke-test)" >proxy/secrets/htpasswd
+
+      - name: Start the server, PostgreSQL and OpenVoxDB
+        run: docker compose up -d openvoxdb
+
+      - name: Sign OpenVoxDB's certificate request
+        run: |
+          # Signing fails until OpenVoxDB has sent its request.
+          timeout 300 sh -c 'until docker compose exec -T openvoxserver puppetserver ca sign --certname openvoxdb; do sleep 5; done'
+
+      - name: Create Puppetboard's certificate and start the rest
+        run: |
+          ./client-cert.sh puppetboard
+          docker compose up -d
+
+      - name: Run the test agent and sign its request
+        run: |
+          docker compose --profile test run -T --rm testing &
+          agent=$!
+          timeout 120 sh -c 'until docker compose exec -T openvoxserver puppetserver ca sign --certname test-agent; do sleep 5; done'
+          # agent -t exits 0 when nothing changed and 2 when it applied changes.
+          rc=0
+          wait "$agent" || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+            exit "$rc"
+          fi
+
+      - name: Check that the agent's report reached OpenVoxDB and Puppetboard
+        run: |
+          # OpenVoxDB stores reports asynchronously, so give it a moment.
+          for _ in $(seq 1 10); do
+            if docker compose exec -T openvoxdb curl -fsS http://localhost:8080/pdb/query/v4/nodes |
+              grep -q '"latest_report_hash":"' &&
+              curl -fsS --cacert proxy/secrets/cert.pem --resolve openvox.example.com:443:127.0.0.1 \
+                -u admin:smoke-test https://openvox.example.com/nodes | grep -q test-agent; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Puppetboard does not show a report from the test agent"
+          exit 1
+
+      - name: Show container state and logs
+        if: failure()
+        run: |
+          docker compose --profile test ps -a
+          docker compose --profile test logs --tail 100
 
       - name: Clean up
         run: |
