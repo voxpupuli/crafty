@@ -18,6 +18,7 @@ Agents keep applying their last catalog while the server is down, and get no new
 Foreman and the monitoring stack from the architecture page are not included.
 
 The commands below use Docker. The example also runs with [Podman](#podman).
+Run them on the host itself, in this directory: `compose.yaml` mounts files from it, so a Docker context or a remote Podman connection does not work.
 
 ## Prepare
 
