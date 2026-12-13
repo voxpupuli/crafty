@@ -11,6 +11,7 @@ It has the same components as the `oss` example, set up to be used rather than t
 - `webhook` (profile `webhook`): deploys a control repository with r10k when your Git server calls it.
 
 Only the server port (8140) and the proxy ports are published.
+OpenVoxDB's port (8081) is published on the host's loopback address.
 
 It is one host, so it is not highly available.
 Agents keep applying their last catalog while the server is down, and get no new one until it is back.
@@ -128,6 +129,18 @@ docker compose --profile hdm up -d
 HDM is at `https://<SERVER_FQDN>:3000/` and asks you to create its first user.
 
 Once a profile is in use, name it in every later `docker compose up` as well, or set `COMPOSE_PROFILES=hdm,webhook` in `.env`.
+
+## Compilers on other hosts
+
+This server can be the CA and OpenVoxDB host for compilers that run elsewhere.
+Set these in `.env`, then run `docker compose up -d`:
+
+- `CA_ALLOW_SUBJECT_ALT_NAMES=true`: the CA signs a compiler's request, which names the load balancer as well.
+- `OPENVOXDB_EXTRA_CERTNAMES`: the compilers' certnames, which OpenVoxDB then accepts.
+- `OPENVOXDB_PORT=8081`: OpenVoxDB is published on every address of the host.
+
+OpenVoxDB's certificate carries only the name `openvoxdb`, so a compiler has to reach it as `https://openvoxdb:8081`, for example with a hosts entry that points `openvoxdb` at this host.
+A compiler that uses another name still compiles catalogs, and the agent run succeeds, but nothing reaches OpenVoxDB.
 
 ## Podman
 

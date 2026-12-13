@@ -29,6 +29,9 @@ services:
       DNS_ALT_NAMES: ${SERVER_DNS_ALT_NAMES:-}
       # Every certificate request waits for `puppetserver ca sign`.
       AUTOSIGN: "false"
+      # Whether the CA signs requests that carry alternative names, which a
+      # compiler behind a load balancer needs.
+      CA_ALLOW_SUBJECT_ALT_NAMES: "${CA_ALLOW_SUBJECT_ALT_NAMES:-false}"
       # Nothing tells the server when the webhook has deployed new code, so it
       # does not cache environments. See "Environment caching" in the README.
       OPENVOXSERVER_ENVIRONMENT_TIMEOUT: "0"
@@ -60,7 +63,7 @@ services:
       WAITFORCERT: "900"
       # Only these certificates may use the API. Every other certificate the CA
       # has signed, which includes every agent, is refused.
-      OPENVOXDB_CERTIFICATE_ALLOWLIST: ${SERVER_FQDN},puppetboard,hdm
+      OPENVOXDB_CERTIFICATE_ALLOWLIST: ${SERVER_FQDN},puppetboard,hdm,${OPENVOXDB_EXTRA_CERTNAMES:-}
       OPENVOXDB_POSTGRES_HOSTNAME: postgres
       OPENVOXDB_POSTGRES_DATABASE: openvoxdb
       OPENVOXDB_POSTGRES_USER: openvoxdb
@@ -75,6 +78,9 @@ services:
       - openvoxdb-ssl:/opt/puppetlabs/server/data/puppetdb/certs
       - ./openvoxdb/read-database.conf:/etc/puppetlabs/puppetdb/conf.d/read-database.conf:ro,z
       - ./openvoxdb/entrypoint.d:/container-custom-entrypoint.d:ro,z
+    # On the host's loopback address unless OPENVOXDB_PORT says otherwise.
+    ports:
+      - ${OPENVOXDB_PORT:-127.0.0.1:8081}:8081
     healthcheck: *jvm-healthcheck
     logging: *logging
     restart: always
