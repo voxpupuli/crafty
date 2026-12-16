@@ -1,7 +1,7 @@
 ---
 services:
   openvoxserver:
-    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
+    image: ghcr.io/openvoxproject/openvoxserver:9.3.0
     hostname: puppet
     environment:
       OPENVOXSERVER_HOSTNAME: puppet
