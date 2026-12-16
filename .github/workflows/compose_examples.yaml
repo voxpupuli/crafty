@@ -71,6 +71,53 @@ jobs:
           test -z "$(docker ps -aq)"
           test -z "$(docker volume ls -q)"
 
+  iac-observability:
+    name: Smoke test iac observability
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: openvox/iac-with-oberservability
+    steps:
+      - name: Repository checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start the observability stack
+        run: docker compose up -d --wait --wait-timeout 300
+
+      - name: Check OpenVox and observability endpoints
+        run: |
+          docker compose exec -T openvoxserver curl -kfsS https://puppet:8140/status/v1/simple |
+            grep -q '^running$'
+          curl -kfsS https://localhost:8081/status/v1/simple |
+            grep -q '^running$'
+          curl -fsS http://localhost:8428/-/healthy |
+            grep -q 'VictoriaMetrics is Healthy.'
+          curl -fsS http://localhost:8429/-/healthy |
+            grep -q 'VictoriaMetrics is Healthy.'
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:9001/ >/dev/null &&
+              curl -fsS http://localhost:3000/api/health |
+                grep -q '"database": "ok"'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Observability endpoints did not become ready"
+          exit 1
+
+      - name: Show container state and logs
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 100
+
+      - name: Clean up
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
   oss:
     name: Smoke test oss
     runs-on: ubuntu-latest
