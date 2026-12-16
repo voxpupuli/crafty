@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM alpine:3.25
 
 # Install runtime/build dependencies and OpenVox client once at image build time.
 RUN apk add --no-cache \

@@ -1,6 +1,6 @@
 class profile::monitoring::apache_exporter () {
   # Install apache_exporter
-  $exporter_version = '1.0.12'
+  $exporter_version = '1.1.3'
   $exporter_url = "https://github.com/Lusitaniae/apache_exporter/releases/download/v${exporter_version}/apache_exporter-${exporter_version}.linux-amd64.tar.gz"
 
   archive { '/tmp/apache_exporter.tar.gz':
