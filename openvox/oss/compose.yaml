@@ -24,7 +24,7 @@ services:
       - openvox
 
   openvoxdb:
-    image: ghcr.io/openvoxproject/openvoxdb:8.19.0
+    image: ghcr.io/openvoxproject/openvoxdb:9.3.0
     hostname: openvoxdb
     restart: always
     depends_on:
