@@ -1,7 +1,7 @@
 ---
 services:
   openvoxserver:
-    image: ghcr.io/openvoxproject/openvoxserver:latest
+    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
     hostname: puppet
     environment:
       OPENVOXSERVER_HOSTNAME: puppet
@@ -24,7 +24,7 @@ services:
       - openvox
 
   openvoxdb:
-    image: ghcr.io/openvoxproject/openvoxdb:latest
+    image: ghcr.io/openvoxproject/openvoxdb:8.19.0
     hostname: openvoxdb
     restart: always
     depends_on:
@@ -61,7 +61,7 @@ services:
       - openvox
 
   puppetboard:
-    image: ghcr.io/voxpupuli/puppetboard:latest
+    image: ghcr.io/voxpupuli/puppetboard:8.1.0
     hostname: puppetboard
     environment:
       - PUPPETDB_HOST=openvoxdb
@@ -87,7 +87,7 @@ services:
       - openvox
 
   webhook:
-    image: ghcr.io/voxpupuli/r10k-webhook:latest
+    image: ghcr.io/voxpupuli/r10k-webhook:2.14.3
     hostname: webhook
     environment:
       - PUPPET_CONTROL_REPO="https://git.example.org/puppet/control.git"
@@ -108,7 +108,7 @@ services:
       - webhook
 
   hdm:
-    image: ghcr.io/betadots/hdm:latest
+    image: ghcr.io/betadots/hdm:v4.2.0
     hostname: hdm
     environment:
       - SECRET_KEY_BASE=9dea7603c008dec285e4b231602a00b2
@@ -123,10 +123,12 @@ services:
       - hdm
 
   testing:
-    image: ghcr.io/openvoxproject/openvoxagent:latest
+    image: ghcr.io/openvoxproject/openvoxagent:8.34.0
     container_name: crafty-testing
     hostname: crafty-testing
     volumes:
+      # OpenVox 9 agents have no default server.
+      - ./puppet.conf:/etc/puppetlabs/puppet/puppet.conf:ro
       - agent-ssl:/etc/puppetlabs/puppet/ssl
     restart: always
     profiles:
