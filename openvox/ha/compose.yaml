@@ -18,7 +18,7 @@ x-server-healthcheck: &server-healthcheck
 services:
 ### Profile: OpenVox ##########################################################
   ca:
-    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
+    image: ghcr.io/openvoxproject/openvoxserver:9.3.0
     hostname: openvox-ca
     environment:
       OPENVOXSERVER_HOSTNAME: openvox-ca
@@ -37,7 +37,7 @@ services:
       - openvox
 
   compiler-001: &compiler
-    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
+    image: ghcr.io/openvoxproject/openvoxserver:9.3.0
     hostname: compiler-001
     environment:
       <<: *compiler-environment
