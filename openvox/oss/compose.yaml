@@ -123,7 +123,7 @@ services:
       - hdm
 
   testing:
-    image: ghcr.io/openvoxproject/openvoxagent:8.34.0
+    image: ghcr.io/openvoxproject/openvoxagent:9.5.0
     container_name: crafty-testing
     hostname: crafty-testing
     volumes:
