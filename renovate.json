@@ -10,5 +10,14 @@
   "assigneesFromCodeOwners": true,
   "dependencyDashboard": true,
   "automerge": true,
-  "automergeType": "pr"
+  "automergeType": "pr",
+  "packageRules": [
+    {
+      "description": "A new major version of PostgreSQL cannot read the data directory of the old one, and the smoke test does not notice because it starts from empty volumes.",
+      "matchFileNames": ["openvox/reference_architectures/**"],
+      "matchPackageNames": ["docker.io/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }
