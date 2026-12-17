@@ -238,8 +238,8 @@ docker compose pull
 docker compose up -d
 ```
 
-`8.19.0` is the newest build of that OpenVox Server version.
-A tag such as `8.19.0-3` names one build and never changes.
+`9.3.0` is the newest build of that OpenVox Server version.
+A tag such as `9.3.0-3` names one build and never changes.
 Take a backup first.
 A new major version of PostgreSQL cannot read the old data directory: dump the database, remove the `postgres-data` volume and restore the dump.
 
