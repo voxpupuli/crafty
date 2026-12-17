@@ -61,7 +61,7 @@ services:
       - openvox
 
   puppetboard:
-    image: ghcr.io/voxpupuli/puppetboard:8.1.0
+    image: ghcr.io/voxpupuli/puppetboard:8.2.0
     hostname: puppetboard
     environment:
       - PUPPETDB_HOST=openvoxdb
