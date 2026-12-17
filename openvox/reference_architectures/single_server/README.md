@@ -11,6 +11,8 @@ It has the same components as the `oss` example, set up to be used rather than t
 - `webhook` (profile `webhook`): deploys a control repository with r10k when your Git server calls it.
 
 Only the server port (8140) and the proxy ports are published.
+The proxy publishes the ports of HDM (3000) and the webhook (4000) as well when their profiles are off, and answers with an error there.
+To keep one of them off the network, put the loopback address in front of it in `.env`, for example `HDM_PORT=127.0.0.1:3000`.
 OpenVoxDB's port (8081) is published on the host's loopback address.
 
 It is one host, so it is not highly available.
@@ -127,7 +129,8 @@ Set `HDM_SECRET_KEY_BASE` in `.env`, then:
 docker compose --profile hdm up -d
 ```
 
-HDM is at `https://<SERVER_FQDN>:3000/` and asks you to create its first user.
+HDM is at `https://<SERVER_FQDN>:3000/` and asks you to create its first user, who is an administrator.
+Do that right away: until then, anyone who can reach the port can do it.
 
 Once a profile is in use, name it in every later `docker compose up` as well, or set `COMPOSE_PROFILES=hdm,webhook` in `.env`.
 
@@ -198,6 +201,15 @@ docker compose exec -T openvoxserver tar -czf - -C /etc/puppetlabs/puppet ssl > 
 docker compose exec -T postgres pg_dump -U postgres -Fc openvoxdb > openvoxdb.dump
 ```
 
+If you use HDM, back up its database as well, which holds its users.
+Stop HDM for that, so that nothing changes the file while it is copied:
+
+```shell
+docker compose --profile hdm stop hdm
+docker compose --profile hdm run --rm --no-deps -T --entrypoint tar hdm -czf - -C / db > hdm-db.tar.gz
+docker compose --profile hdm start hdm
+```
+
 Keep `.env` and `proxy/secrets/` with them.
 `ca.tar.gz` holds the CA's private key.
 
@@ -227,7 +239,14 @@ It then asks for a new one, which you sign as in [Start](#start):
 docker compose exec openvoxserver puppetserver ca clean --certname openvoxdb
 ```
 
-Run `./client-cert.sh` again for Puppetboard and HDM, then `docker compose up -d`.
+Run `./client-cert.sh` again for Puppetboard and HDM.
+If you use HDM, restore its database before you start it:
+
+```shell
+docker compose --profile hdm run --rm --no-deps -T --entrypoint tar hdm -xzf - -C / < hdm-db.tar.gz
+```
+
+Then run `docker compose up -d`, with the profiles you use.
 
 ### Upgrade
 
