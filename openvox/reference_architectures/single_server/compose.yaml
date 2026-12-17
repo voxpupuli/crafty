@@ -20,7 +20,7 @@ x-logging: &logging
 
 services:
   openvoxserver:
-    image: ghcr.io/openvoxproject/openvoxserver:8.19.0
+    image: ghcr.io/openvoxproject/openvoxserver:9.3.0
     hostname: ${SERVER_FQDN:?Set SERVER_FQDN in .env}
     environment:
       OPENVOXSERVER_HOSTNAME: ${SERVER_FQDN}
@@ -53,7 +53,7 @@ services:
     restart: always
 
   openvoxdb:
-    image: ghcr.io/openvoxproject/openvoxdb:8.19.0
+    image: ghcr.io/openvoxproject/openvoxdb:9.3.0
     hostname: openvoxdb
     environment:
       CERTNAME: openvoxdb
@@ -113,7 +113,7 @@ services:
     restart: always
 
   puppetboard:
-    image: ghcr.io/voxpupuli/puppetboard:8.1.0
+    image: ghcr.io/voxpupuli/puppetboard:8.2.0
     hostname: puppetboard
     environment:
       PUPPETBOARD_PORT: "8088"
@@ -193,7 +193,7 @@ services:
 
 ### Profile: test #############################################################
   testing:
-    image: ghcr.io/openvoxproject/openvoxagent:8.34.0
+    image: ghcr.io/openvoxproject/openvoxagent:9.5.0
     hostname: test-agent
     command:
       - agent
