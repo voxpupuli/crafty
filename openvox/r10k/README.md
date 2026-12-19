@@ -1,5 +1,8 @@
 # OpenVox r10k Example
 
+This example starts one CA server, three OpenVox compile servers and a separate r10k container.
+r10k populates the shared code volume used by the compilers.
+
 ## Run r10k
 
 Run r10k first to populate the code volume.
