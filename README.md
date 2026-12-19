@@ -51,13 +51,13 @@ For a comprehensive understanding of our setup, please refer to the detailed inf
 
 ### oss
 
-In the [openvox/oss](openvox/oss) example we bundle openvoxserver, openvoxdb, postgres, puppetboard and HDM together.
+In the [openvox/oss](openvox/oss) example we bundle openvoxserver, openvoxdb, postgres, OpenVoxView and HDM together.
 
 We use the images from
 
 - [openvoxproject/openvoxserver](https://github.com/openvoxproject/container-openvoxserver)
 - [openvoxproject/openvoxdb](https://github.com/openvoxproject/container-openvoxdb)
-- [openvoxproject/puppetboard](https://github.com/voxpupuli/puppetboard)
+- [voxpupuli/openvoxview](https://github.com/voxpupuli/openvoxview)
 - PostgreSQL 16 Alpine
 - [betadots/hdm](https://github.com/betadots/hdm)
 
