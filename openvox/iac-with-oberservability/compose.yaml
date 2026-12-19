@@ -1,7 +1,7 @@
 ---
 services:
   openvoxserver:
-    image: ghcr.io/openvoxproject/openvoxserver:latest
+    image: ghcr.io/openvoxproject/openvoxserver:9.3.0
     hostname: puppet
     container_name: openvoxserver
     environment:
@@ -23,7 +23,7 @@ services:
       retries: 5
 
   openvoxdb:
-    image: ghcr.io/openvoxproject/openvoxdb:latest
+    image: ghcr.io/openvoxproject/openvoxdb:9.3.0
     hostname: openvoxdb
     container_name: openvoxdb
     restart: always
@@ -100,7 +100,7 @@ services:
 #      - "9003:80"      # Apache
 
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:latest
+    image: victoriametrics/victoria-metrics:v1.158.0
     container_name: victoria-metrics
     hostname: victoria-metrics.local
     ports:
@@ -149,7 +149,7 @@ services:
         condition: service_healthy
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.3
     container_name: grafana
     hostname: grafana
     ports:

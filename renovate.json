@@ -9,6 +9,80 @@
   ],
   "assigneesFromCodeOwners": true,
   "dependencyDashboard": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^openvox/iac-with-oberservability/openvox-code/site/profile/manifests/monitoring/caddy\\.pp$/"
+      ],
+      "matchStrings": [
+        "\\$caddy_version\\s*=\\s*'(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "caddyserver/caddy",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^openvox/iac-with-oberservability/openvox-code/site/profile/manifests/monitoring/apache_exporter\\.pp$/"
+      ],
+      "matchStrings": [
+        "\\$exporter_version\\s*=\\s*'(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "Lusitaniae/apache_exporter",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^openvox/iac-with-oberservability/openvox-code/site/profile/manifests/monitoring/node_exporter\\.pp$/"
+      ],
+      "matchStrings": [
+        "\\$exporter_version\\s*=\\s*'(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "prometheus/node_exporter",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^openvox/iac-with-oberservability/openvox-code/site/profile/manifests/monitoring/vmagent\\.pp$/"
+      ],
+      "matchStrings": [
+        "\\$vmagent_version\\s*=\\s*'(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "VictoriaMetrics/VictoriaMetrics",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchFileNames": [
+        "openvox/iac-with-oberservability/scripts/webserver.Dockerfile"
+      ],
+      "matchDatasources": ["deb"],
+      "matchPackageNames": ["apache2"],
+      "registryUrls": [
+        "https://archive.ubuntu.com/ubuntu?suite=resolute&components=main&binaryArch=amd64",
+        "https://archive.ubuntu.com/ubuntu?suite=resolute-updates&components=main&binaryArch=amd64",
+        "https://security.ubuntu.com/ubuntu?suite=resolute-security&components=main&binaryArch=amd64"
+      ]
+    },
+    {
+      "matchFileNames": [
+        "openvox/iac-with-oberservability/scripts/webserver.Dockerfile"
+      ],
+      "matchDatasources": ["deb"],
+      "matchPackageNames": ["openvox-agent"],
+      "registryUrls": [
+        "https://apt.voxpupuli.org?suite=ubuntu26.04&components=openvox9&binaryArch=amd64"
+      ]
+    }
+  ],
   "automerge": true,
   "automergeType": "pr"
 }

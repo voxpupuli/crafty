@@ -1,7 +1,7 @@
 # @summary Configures Caddy reverse proxy with mTLS for secure metrics collection
 class profile::monitoring::caddy () {
   # Binary Installation via Archive
-  $caddy_version = '2.11.2'
+  $caddy_version = '2.11.9'
   $arch = $facts['os']['architecture'] ? {
     'aarch64' => 'arm64',
     'x86_64'  => 'amd64',

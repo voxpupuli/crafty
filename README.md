@@ -73,6 +73,16 @@ In the [openvox/standalone_server](openvox/standalone_server) example a openvox-
 For the ones who only want to run a standalone openvox-server without openvoxdb.
 Mainly used for testing `openvoxproject/openvoxserver` builds.
 
+### standalone_db
+
+In the [openvox/standalone_db](openvox/standalone_db) example an OpenVoxDB and PostgreSQL instance are started.
+This setup runs OpenVoxDB without OpenVox Server or any additional components.
+
+### iac-with-obervability
+
+In the [openvox/iac-with-oberservability](openvox/iac-with-oberservability) example we demonstrate infrastructure as code with an observability stack.
+The setup combines OpenVox, VictoriaMetrics, vmagent, Caddy, and Grafana.
+
 ## Kubernetes
 
 For a Helm-Chart using these containers have a look at: [openvoxproject/openvox-helm-chart](https://github.com/OpenVoxProject/openvox-helm-chart)

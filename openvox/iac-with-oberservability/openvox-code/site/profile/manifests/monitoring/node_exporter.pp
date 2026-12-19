@@ -2,7 +2,7 @@
 # @summary Installs and configures node_exporter for system metrics monitoring
 class profile::monitoring::node_exporter {
   # Install node_exporter
-  $exporter_version = '1.11.1'
+  $exporter_version = '1.13.1'
   $arch = $facts['os']['architecture'] ? {
     'aarch64' => 'arm64',
     'x86_64'  => 'amd64',
