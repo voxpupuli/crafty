@@ -1,5 +1,8 @@
 # Default OpenVox Example
 
+The `openvox` profile starts OpenVox Server, OpenVoxDB, PostgreSQL and Puppetboard.
+The `hdm`, `webhook` and `test` profiles add optional components.
+
 ## Start basic OpenVox setup
 
 ```shell
@@ -21,6 +24,18 @@ docker compose --profile hdm up -d
 ```
 
 then open up: <http://0.0.0.0:3000/>
+
+## Start the r10k webhook
+
+Set `PUPPET_CONTROL_REPO`, `USER` and `PASSWORD` in the `webhook` service in [compose.yaml](compose.yaml).
+The webhook deploys code into the same `openvox-code` directory mounted by the server.
+
+```shell
+docker compose --profile webhook up -d
+```
+
+The webhook is available on port `4000`.
+See [r10k-webhook](https://github.com/voxpupuli/container-r10k-webhook) for webhook requests and TLS configuration.
 
 ## cleanup
 

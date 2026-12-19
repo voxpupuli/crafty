@@ -1,8 +1,13 @@
 # CRAFTY Quadlets
 
+## Examples
+
+- [Minimal setup](minimal/README.md): OpenVox Server, OpenVoxDB and PostgreSQL.
+- [Standalone server](standalone_server/README.md): OpenVox Server only.
+
 ## Prerequisites
 
-Create Systemd Service for OpenVoxServer by copying the service files from this directory.
+Copy the Quadlet files from the chosen example directory, including its `crafty.network` file.
 The files should be placed in `/etc/containers/systemd/` for system-wide services or in `~/.config/containers/systemd/` for user services.
 Adjust the services as needed, especially the paths to the volumes and networks.
 

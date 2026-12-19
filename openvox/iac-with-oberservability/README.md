@@ -15,13 +15,17 @@ Five implementation patterns underpin the architecture:
 5. **Layered Observability** — a `profile::base` class applies node-exporter to every host automatically, while Hiera role data layers on workload-specific exporters (e.g. Apache, PostgreSQL) only where needed.
 
 ## Ruby install
+
 Use [rv](https://github.com/spinel-coop/rv) to install ruby. E.g.:
+
 ```shell
 rv ruby install 3.3.10
 ```
 
 ## R10k install
+
 Use the following to install [r10k](https://github.com/puppetlabs/r10k):
+
 ```shell
 cd openvox-code
 gem cleanup
@@ -30,33 +34,41 @@ bundle install
 ```
 
 ## Module dependencies
+
 Use the following to install Puppet module dependencies:
+
 ```shell
 cd openvox-code && bundle exec r10k puppetfile install
 ```
 
 ## Start
+
 Use the following docker command:
+
 ```shell
 docker compose up -d
 ```
 
 ## Teardown
+
 Use the following commands to teardown:
+
 ```shell
 docker compose down --volumes
 rm -rf openvoxserver-ca openvoxserver-ssl
 ```
 
 ## Acknowledgements
+
 This project is part of the [OpenVox community](https://github.com/OpenVoxProject/) project and a
 multitude of thanks to them and all the contributors of the [VoxPupuli](https://voxpupuli.org/) community!
 
 ## Further Reading
-- [Roles and Profiles pattern](https://docs.openvoxproject.org/openvox/8.x/the_roles_and_profiles_method.html)
-- [Exported Resources](https://docs.openvoxproject.org/openvox/8.x/lang_exported.html)
-- [Certificate Extensions](https://docs.openvoxproject.org/openvox/8.x/ssl_attributes_extensions.html)
-- [Hiera](https://docs.openvoxproject.org/openvox/8.x/hiera_intro.html)
+
+- [Roles and Profiles pattern](https://docs.openvoxproject.org/openvox/9.x/the_roles_and_profiles_method.html)
+- [Exported Resources](https://docs.openvoxproject.org/openvox/9.x/lang_exported.html)
+- [Certificate Extensions](https://docs.openvoxproject.org/openvox/9.x/ssl_attributes_extensions.html)
+- [Hiera](https://docs.openvoxproject.org/openvox/9.x/hiera_intro.html)
 - [Caddy](https://caddyserver.com/docs/)
 - [VictoriaMetrics](https://docs.victoriametrics.com/)
 - [Vmagent](https://docs.victoriametrics.com/victoriametrics/vmagent/)
