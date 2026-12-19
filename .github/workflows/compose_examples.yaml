@@ -84,7 +84,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Start the server, OpenVoxDB, PostgreSQL and Puppetboard
+      - name: Start the server, OpenVoxDB, PostgreSQL and OpenVoxView
         run: docker compose --profile openvox up -d
 
       - name: Run the test agent

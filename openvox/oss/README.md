@@ -6,6 +6,9 @@
 docker compose --profile openvox up -d
 ```
 
+Open OpenVoxView at <http://localhost:5000/>.
+It connects to OpenVoxDB over HTTP on the internal Compose network.
+
 ## Test an agent
 
 when the openvox-profile is up and healthy, start the test-profile
@@ -36,26 +39,22 @@ After the OpenVox stack is running, execute the following command to generate an
 It will be put in the openvoxserver-ssl volume, or any other volume you may have mounted for `/etc/puppetlabs/puppet/ssl`.
 
 ```bash
-docker compose exec openvoxserver puppetserver ca generate --certname puppetboard
+docker compose exec openvoxserver puppetserver ca generate --certname openvoxview
 ```
 
 Output:
 
 ```text
-Successfully saved private key for puppetboard to /etc/puppetlabs/puppet/ssl/private_keys/puppetboard.pem
-Successfully saved public key for puppetboard to /etc/puppetlabs/puppet/ssl/public_keys/puppetboard.pem
-Successfully submitted certificate request for puppetboard
-Successfully saved certificate for puppetboard to /etc/puppetlabs/puppet/ssl/certs/puppetboard.pem
-Certificate for puppetboard was autosigned.
+Successfully saved private key for openvoxview to /etc/puppetlabs/puppet/ssl/private_keys/openvoxview.pem
+Successfully saved public key for openvoxview to /etc/puppetlabs/puppet/ssl/public_keys/openvoxview.pem
+Successfully submitted certificate request for openvoxview
+Successfully saved certificate for openvoxview to /etc/puppetlabs/puppet/ssl/certs/openvoxview.pem
+Certificate for openvoxview was autosigned.
 ```
 
 One can then mount the openvoxserver-ssl or whatever mount one have to the additional container, which shall use the certs.
 But in general this is a bad idea, but for testing this might work.
 
-For the puppetboard, one also can specify the certs as base64 strings. To get the strings do:
-
-```bash
-docker compose exec openvoxserver cat /etc/puppetlabs/puppet/ssl/certs/ca.pem | base64
-docker compose exec openvoxserver cat /etc/puppetlabs/puppet/ssl/certs/puppetboard.pem | base64
-docker compose exec openvoxserver cat /etc/puppetlabs/puppet/ssl/private_keys/puppetboard.pem | base64
-```
+For OpenVoxView, change `PUPPETDB_PORT` to `8081` and `PUPPETDB_TLS` to `true` in `compose.yaml`.
+Uncomment the `PUPPETDB_TLS_CA`, `PUPPETDB_TLS_KEY` and `PUPPETDB_TLS_CERT` variables and the read-only volume mount.
+These variables refer to certificate files, not base64 strings.

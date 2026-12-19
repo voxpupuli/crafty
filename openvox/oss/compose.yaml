@@ -60,29 +60,31 @@ services:
     profiles:
       - openvox
 
-  puppetboard:
-    image: ghcr.io/voxpupuli/puppetboard:8.2.0
-    hostname: puppetboard
+  openvoxview:
+    image: ghcr.io/voxpupuli/openvoxview:v1.9.0
+    hostname: openvoxview
     environment:
+      - LISTEN=0.0.0.0
+      - PORT=5000
       - PUPPETDB_HOST=openvoxdb
       # - PUPPETDB_PORT=8081 # use this for TLS
       - PUPPETDB_PORT=8080  # Use this for non-TLS
-      - PUPPETBOARD_PORT=8088
-      - SECRET_KEY=628c4e02daaaca2b90242491f607d3704153d424f215ac51b1dd873055e102a5  # Long random String : python3 -c 'import secrets; print(secrets.token_hex())'
-      # if you wanna use SSL, you need to provide the following variables
-      # see the README.md for more information, look for "Generate additional certificates"
-    #   - PUPPETDB_SSL_VERIFY=/etc/puppetlabs/puppet/ssl/certs/ca.pem
-    #   - PUPPETDB_KEY=/etc/puppetlabs/puppet/ssl/private_keys/puppetboard.pem
-    #   - PUPPETDB_CERT=/etc/puppetlabs/puppet/ssl/certs/puppetboard.pem
+      - PUPPETDB_TLS=false
+      # For TLS, use port 8081 and enable the following variables.
+      # See "Generate additional certificates" in README.md.
+      # - PUPPETDB_TLS=true
+      # - PUPPETDB_TLS_CA=/etc/puppetlabs/puppet/ssl/certs/ca.pem
+      # - PUPPETDB_TLS_KEY=/etc/puppetlabs/puppet/ssl/private_keys/openvoxview.pem
+      # - PUPPETDB_TLS_CERT=/etc/puppetlabs/puppet/ssl/certs/openvoxview.pem
     # volumes:
-    #   - openvoxserver-ssl:/etc/puppetlabs/puppet/ssl
+    #   - openvoxserver-ssl:/etc/puppetlabs/puppet/ssl:ro
     restart: always
     depends_on:
       openvoxdb:
         condition: service_healthy
         restart: true
     ports:
-      - 8088:8088
+      - 5000:5000
     profiles:
       - openvox
 
