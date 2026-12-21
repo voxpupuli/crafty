@@ -100,7 +100,7 @@ services:
 #      - "9003:80"      # Apache
 
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:v1.158.0
+    image: victoriametrics/victoria-metrics:v1.159.0
     container_name: victoria-metrics
     hostname: victoria-metrics.local
     ports:
