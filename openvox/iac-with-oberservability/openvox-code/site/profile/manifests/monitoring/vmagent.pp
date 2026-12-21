@@ -1,7 +1,7 @@
 # vmagent profile
 # @summary Installs and configures vmagent for metrics scraping
 class profile::monitoring::vmagent {
-  $vmagent_version = '1.158.0'
+  $vmagent_version = '1.159.0'
   $arch = $facts['os']['architecture'] ? {
     'aarch64' => 'arm64',
     'x86_64'  => 'amd64',
