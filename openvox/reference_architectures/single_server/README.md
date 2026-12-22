@@ -1,7 +1,7 @@
 # Single Server Example
 
 This example runs the [Single Server architecture](https://voxpupuli.org/docs/arch_single_server/) in containers on one host.
-It has the same components as the `oss` example, set up to be used rather than tried out:
+Unlike the `oss` example, it is set up to be used rather than tried out:
 
 - `openvoxserver`: OpenVox Server with the CA. Certificate requests are signed by hand.
 - `openvoxdb` and `postgres`: OpenVoxDB, which only accepts the certificates of the server, Puppetboard and HDM.

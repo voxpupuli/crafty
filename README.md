@@ -90,8 +90,8 @@ The ones in [openvox/reference_architectures](openvox/reference_architectures) a
 
 ### single_server
 
-The [single_server](openvox/reference_architectures/single_server) example has the components of `oss` on one host:
-certificates are signed by hand, secrets come from an `.env` file, and the web interfaces sit behind a TLS proxy.
+The [single_server](openvox/reference_architectures/single_server) example runs OpenVox Server, OpenVoxDB and Puppetboard on one host, with HDM and the r10k webhook as options.
+Certificates are signed by hand, secrets come from an `.env` file, and the web interfaces sit behind a TLS proxy.
 
 See its [README.md](openvox/reference_architectures/single_server/README.md) for the setup, backup and restore.
 
