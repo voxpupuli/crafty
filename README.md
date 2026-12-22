@@ -83,6 +83,18 @@ This setup runs OpenVoxDB without OpenVox Server or any additional components.
 In the [openvox/iac-with-oberservability](openvox/iac-with-oberservability) example we demonstrate infrastructure as code with an observability stack.
 The setup combines OpenVox, VictoriaMetrics, vmagent, Caddy, and Grafana.
 
+## Reference architectures
+
+The examples above are for trying things out.
+The ones in [openvox/reference_architectures](openvox/reference_architectures) are set up for production use and follow the [reference architectures](https://voxpupuli.org/docs/#architectures) in the Vox Pupuli documentation.
+
+### single_server
+
+The [single_server](openvox/reference_architectures/single_server) example runs OpenVox Server, OpenVoxDB and Puppetboard on one host, with HDM and the r10k webhook as options.
+Certificates are signed by hand, secrets come from an `.env` file, and the web interfaces sit behind a TLS proxy.
+
+See its [README.md](openvox/reference_architectures/single_server/README.md) for the setup, backup and restore.
+
 ## Kubernetes
 
 For a Helm-Chart using these containers have a look at: [openvoxproject/openvox-helm-chart](https://github.com/OpenVoxProject/openvox-helm-chart)

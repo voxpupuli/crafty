@@ -81,6 +81,13 @@
       "registryUrls": [
         "https://apt.voxpupuli.org?suite=ubuntu26.04&components=openvox9&binaryArch=amd64"
       ]
+    },
+    {
+      "description": "A new major version of PostgreSQL cannot read the data directory of the old one, and the smoke test does not notice because it starts from empty volumes.",
+      "matchFileNames": ["openvox/reference_architectures/**"],
+      "matchPackageNames": ["docker.io/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
   "automerge": true,
